@@ -1,0 +1,138 @@
+[project]
+name = "streamlit-example-app"
+version = "0.0.1"
+description = "A simple Streamlit example app"
+requires-python = ">=3.13"
+dependencies = [
+    "coloredlogs>=15.0.1",
+    # "ic-telemetry>=0.2.2", # TODO: setup telemetry
+    "pandas>=2.2.3",
+    "plotly>=6.4.0",
+    "streamlit>=1.51.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.1",
+    "pytest-cov>=7.0.0",
+    "watchdog>=6.0.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+# ic-telemetry = { index = "gcp" } # TODO: setup telemetry
+
+[[tool.uv.index]]
+name = "gcp"
+url = "https://oauth2accesstoken@europe-north1-python.pkg.dev/prod-opti-platform-2e3r/pypi/simple"
+publish-url = "https://oauth2accesstoken@europe-north1-python.pkg.dev/prod-opti-platform-2e3r/pypi/"
+
+[[tool.uv.index]]
+name = "pypi"
+url = "https://pypi.org/simple"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+exclude = ["alembic/"]
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "ANN002", # Missing type annotation for *args
+    "ANN003", # Missing type annotation for **kwargs
+    "COM812", # Missing trailing comma
+    "D",      # All pydocstyle rules
+    "EM101",  # Exception must not use a string literal
+    "EM102",  # Exception must not use an f-string literal
+    "FIX",    # Flake8 fixme comments
+    "G004",   # Logging statement uses f-string
+    "INP001", # File is part of an implicit namespace package
+    "LOG014", # exc_info= outside exception handlers (false positive for FastAPI exception handlers)
+    "TD001",  # Invalid TODO tag
+    "TD002",  # Missing TODO author
+    "TD003",  # Missing TODO link
+    "TD005",  # Missing TODO description
+    "TRY003", # Avoid specifying long messages outside the exception class
+    "TRY400", # Don't force _logger.exception() everywhere.
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/*" = [
+    "ANN201",  # missing-return-type-undocumented-public-function
+    "ANN202",  # missing-return-type-private-function
+    "ARG001",  # unused-function-argument
+    "ANN001",  # missing-type-function-argument
+    "FBT001",  # boolean-type-hint-positional-argument
+    "INP001",  # implicit-namespace-package
+    "PLR2004", # magic-value-comparison
+    "PLR0913", # too-many-arguments
+    "S101",    # assert
+    "S311",    # suspicious-non-cryptographic-random-usage
+    "SLF001",  # private-member-access
+]
+"src/db/dbo/*.py" = [
+    "PGH003",  # Use specific rule codes when ignoring type issues (SQLModel table parameter)
+]
+"src/exceptions/*.py" = [
+    "PGH003",  # Use specific rule codes when ignoring type issues (FastAPI exception handler typing)
+]
+"src/utils/settings_parser.py" = [
+    "ARG003",  # Unused class method argument (file_secret_settings required by Pydantic interface)
+    "FBT001",  # Boolean-typed positional argument (case_sensitive required by Pydantic interface)
+]
+
+[tool.ruff.lint.isort]
+split-on-trailing-comma = true
+
+[tool.pytest.ini_options]
+addopts = [
+    "--cov=src",
+    "--cov-report=term-missing",
+    "--cov-report=html",
+    "--cov-report=xml",
+]
+env = [
+    "OTEL_TRACES_EXPORTER=none",
+    "PROFILE=test",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["src"]
+
+[tool.coverage.report]
+skip_empty = true
+show_missing = true
+omit = ["tests/*", "alembic/", "src/generated/*"]
+
+[tool.isort]
+profile = "black"
+line_length = 120
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv"]
+
+[tool.mypy]
+ignore_missing_imports = true
+show_error_codes = true
+warn_return_any = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["alembic.*", "src/generated.*"]
+follow_imports = "skip"
+
+[[tool.mypy.overrides]]
+module = ["src.db.dbo.*"]
+ignore_errors = true  # SQLModel table parameter uses metaclass that mypy doesn't understand
