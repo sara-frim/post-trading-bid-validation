@@ -10,7 +10,7 @@ SITE_CONFIG_URL = "https://site-config-api-722853169198.europe-north1.run.app"
 
 
 async def _fetch_bess_sites() -> list[BessSiteResponse]:
-    async with SiteConfigClient(base_url=SITE_CONFIG_URL) as client:
+    async with SiteConfigClient(base_url=SITE_CONFIG_URL, env="local") as client:
         return await client.get_v2_bess_sites()
 
 
@@ -21,7 +21,7 @@ async def _fetch_all_availability(
 ) -> dict[str, SiteAvailabilityStepsResponse]:
     start = DateTime.fromisoformat(f"{date_from}T00:00:00+00:00")
     end = DateTime.fromisoformat(f"{date_to}T23:59:59+00:00")
-    async with SiteConfigClient(base_url=SITE_CONFIG_URL) as client:
+    async with SiteConfigClient(base_url=SITE_CONFIG_URL, env="local") as client:
         results = await asyncio.gather(
             *[
                 client.get_site_availability_steps(

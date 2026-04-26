@@ -10,9 +10,10 @@ st.title("Post-Trading Bid Validation")
 
 with st.sidebar:
     st.header("Filters")
-    today = datetime.date.today()
-    date_from = st.date_input("From", value=today - datetime.timedelta(days=7))
-    date_to = st.date_input("To", value=today)
+    yesterday = datetime.date.today() - datetime.timedelta(days=1)
+    selected_date = st.date_input("Date", value=yesterday)
+    date_from = selected_date
+    date_to = selected_date
     load_btn = st.button("Load bids", type="primary")
 
 if load_btn:

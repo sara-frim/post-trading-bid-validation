@@ -10,6 +10,8 @@ dependencies = [
     "google-cloud-bigquery>=3.31.0",
     "pandas>=2.2.3",
     "plotly>=6.4.0",
+    "pendulum>=3.0.0",
+    "pydantic-extra-types>=2.0.0",
     "site-config>=2.4.1",
     "streamlit>=1.51.0",
 ]

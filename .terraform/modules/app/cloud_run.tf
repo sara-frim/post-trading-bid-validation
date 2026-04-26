@@ -7,9 +7,9 @@ locals {
 module "app" {
   source = "github.com/ingridcapacity/gcp-tf-modules//modules/cloud-run-service?ref=main"
 
-  name               = "streamlit-app-template"
-  description        = "Streamlit App Template"
-  code_repo          = "ic-streamlit-app-template"
+  name               = "post-trading-bid-validation"
+  description        = "Post Trading Bid Validation"
+  code_repo          = "post-trading-bid-validation"
   image              = var.image
 
   cpu                = "2000m"
